@@ -1,0 +1,2 @@
+# The build and the hook need LF, also on Windows.
+* text=auto eol=lf
