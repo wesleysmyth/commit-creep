@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>commit-creep: how long are your commit messages now?</title>
+<meta name="description" content="Type a GitHub repository and see how long its commit messages have become. In 58 of 129 big projects the typical message has at least doubled since 2024.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How long are your commit messages now?">
+<meta property="og:description" content="In 58 of 129 big open source projects the typical commit message has at least doubled since 2024. Check yours.">
+<meta property="og:image" content="https://wesleysmyth.github.io/commit-creep/preview.png">
+<meta property="og:url" content="https://wesleysmyth.github.io/commit-creep/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wesleysmyth.github.io/commit-creep/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff6a3d'/%3E%3Cpath d='M7 8h7M7 15h18M7 20h13M7 25h16' stroke='%231a0a04' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band poster">
+  <div class="hero">
+  <h1>How long are your commit messages now?</h1>
+  <form id="look-up">
+    <label for="repository">Public repository on GitHub</label>
+    <div class="row">
+      <input id="repository" name="repository" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button>Show</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+  </div>
+  <figure id="picture"></figure>
+  <p id="note"></p>
+  <div class="row">
+    <button type="button" id="save" class="quiet">Save picture</button>
+    <button type="button" id="copy" class="quiet">Copy link</button>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <h2>In <span id="doubled">58</span> of <span id="total">129</span> big projects, the typical message has at least doubled since 2024</h2>
+  <p>Each block is one project. Its place shows how the median message of the last six months compares with 2024. In <span id="flagged">8</span> of the <span id="doubled-again">58</span>, a merge setting probably caused part of the rise. Choose one to see it above.</p>
+  <div id="blocks"></div>
+  <details>
+    <summary>All projects as a table</summary>
+    <label for="filter">Find a project</label>
+    <input id="filter" autocomplete="off" spellcheck="false">
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col"><button type="button" data-sort="repo">Project</button></th><th scope="col"><button type="button" data-sort="before">Words 2024</button></th><th scope="col"><button type="button" data-sort="after">Words now</button></th><th scope="col"><button type="button" data-sort="factor">Factor</button></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p>A star marks projects where a merge setting probably caused part of the rise.</p>
+  </details>
+</section>
+
+<section class="band tint">
+  <h2>Check a private repository</h2>
+  <p>Nothing leaves your computer either way. Run the command, with Node 18.3 or later:</p>
+  <pre><code>curl -O https://wesleysmyth.github.io/commit-creep/commit-creep.mjs
+node commit-creep.mjs          # everybody in this repository
+node commit-creep.mjs --me     # only you</code></pre>
+  <p>Or save your git log and open it here. The page reads it in your browser and sends it nowhere.</p>
+  <pre><code id="log-command"></code></pre>
+  <label for="log">Open the saved log</label>
+  <input type="file" id="log" accept=".txt,text/plain">
+</section>
+
+<section class="band">
+  <h2>Keep them short</h2>
+  <p>Coding agents read what git tells them. This adds a hook that sends a long message back, with a limit taken from your own history: nine in ten messages of 2024 were shorter, and it is never under 30 words. Without commits from 2024, better choose your own with <code>--max</code>.</p>
+  <pre><code>node commit-creep.mjs guard    # the hook, for this clone
+node commit-creep.mjs rule     # one line for AGENTS.md or CLAUDE.md</code></pre>
+</section>
+
+<section class="band tint">
+  <h2>What is counted, and what this can't tell you</h2>
+  <ul>
+    <li><b>Counted:</b> the words of the subject and body of commits by people on the default branch. The number is the median.</li>
+    <li><b>Left out:</b> merge commits, bots, hidden comments, and any body line that occurs in five or more commits. Those are templates, checklists and sign-offs.</li>
+    <li><b>It shows length, not cause.</b> People may write more, let an agent write, or both. Commits an agent makes under a person's name count as that person's.</li>
+    <li><b>Merge settings matter.</b> Squash merges can copy the pull request text into the commit. When a project starts doing that, its messages get longer overnight. The page points it out when it sees such a jump.</li>
+    <li><b>Longer isn't worse.</b> Some of the best kept histories always had long messages.</li>
+    <li><b>The 129 projects</b> are the most starred active code projects started before mid 2022 with at least 60 commits by people in 2024 and in the last six months. The numbers come from their full history, read on <span id="read-on"></span>.</li>
+    <li><b>A big repository you type in is estimated</b> from up to 500 commits of the last six months, 300 of each half of 2024 and 200 of every other period. Tested on the 129 projects: for nine in ten, the growth was within a third of the full count.</li>
+  </ul>
+  <p><a href="https://github.com/wesleysmyth/commit-creep">Code and method on GitHub</a></p>
+</section>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
